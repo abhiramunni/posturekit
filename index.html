@@ -454,3 +454,60 @@ function seed(){return{seen:false,coachDone:false,zone:"neck",done:{},breaks:{},
  {id:"s1",date:daysAgo(1),zone:"neck",sev:3,note:"Sample: three back-to-back calls, screen too low",sample:true},
  {id:"s2",date:daysAgo(3),zone:"back",sev:2,note:"Sample: long sit, no walk that day",sample:true}],
  samples:true,checks:{},desk:{height:170,seat:45,desk:75,screen:120,dist:60},routineMin:2,routineSeed:0}}
+var state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
+if(!state.desk)state=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+
+/* intro */
+var intro=$("#intro");
+function hideIntro(){intro.classList.add("hide");state.seen=true;save();maybeCoach()}
+intro.addEventListener("click",hideIntro);
+setTimeout(hideIntro,state.seen?900:3600);
+
+/* coach */
+var coachStep=0;
+function maybeCoach(){if(state.coachDone)return;$("#coach").hidden=false;renderCoach()}
+function renderCoach(){$("#coachTitle").textContent=COACH[coachStep].t;$("#coachBody").textContent=COACH[coachStep].b;
+ $$("#coachDots i").forEach(function(d,i){d.className=i<=coachStep?"on":""});
+ $("#coachNext").textContent=coachStep===2?"Start exploring":"Next tip"}
+function endCoach(){$("#coach").hidden=true;state.coachDone=true;save()}
+$("#coachNext").addEventListener("click",function(){if(coachStep<2){coachStep++;renderCoach()}else endCoach()});
+$("#coachSkip").addEventListener("click",endCoach);
+
+/* header + stats */
+$("#dateLine").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · two minutes of movement, right where you are";
+function doneToday(){return state.done[todayKey()]||[]}
+function breaksToday(){return state.breaks[todayKey()]||0}
+function renderStats(){
+ $("#statDone").textContent=doneToday().length;
+ $("#statBreaks").textContent=breaksToday()+" / 6";
+ $("#breakGoalLine").textContent=breaksToday()>=6?"Break goal reached today — your back thanks you.":"Breaks today: "+breaksToday()+" of 6. One every sitting stretch gets you there by evening.";
+ $("#breakNote").textContent=breaksToday()===0?"No breaks logged yet today. The first one is the hardest — stand up now, log it, done.":"Breaks logged today: "+breaksToday()+". Keep the rhythm going.";
+}
+
+/* body map */
+function zoneById(id){return ZONES.filter(function(z){return z.id===id})[0]}
+function renderZones(){
+ $("#zoneBtns").innerHTML=ZONES.map(function(z){return '<button type="button" data-zbtn="'+z.id+'" class="'+(z.id===state.zone?"active":"")+'">'+z.name+"</button>"}).join("");
+ $$(".zoneDot").forEach(function(g){g.classList.toggle("active",g.getAttribute("data-zone")===state.zone)});
+ var z=zoneById(state.zone),done=doneToday();
+ $("#zoneTitle").textContent=z.name;
+ $("#zoneWhy").textContent=z.why;
+ $("#stretchList").innerHTML=z.stretches.map(function(s){
+  var isDone=done.indexOf(s.id)>=0;
+  return '<div class="stretch'+(isDone?" done":"")+'"><button type="button" class="tick" data-tick="'+s.id+'" aria-label="Mark '+esc(s.name)+' done">&#10003;</button><div><h3>'+esc(s.name)+'</h3><p>'+esc(s.how)+'</p></div><span class="secs">'+s.secs+" sec</span></div>"}).join("");
+ var total=z.stretches.reduce(function(a,s){return a+s.secs},0);
+ var doneCount=z.stretches.filter(function(s){return done.indexOf(s.id)>=0}).length;
+ $("#zoneTotal").textContent="All three "+z.name.toLowerCase()+" stretches take "+mmss(total)+" together. Done today: "+doneCount+" of 3.";
+}
+$("#zoneBtns").addEventListener("click",function(e){var b=e.target.closest("[data-zbtn]");if(!b)return;state.zone=b.getAttribute("data-zbtn");save();renderZones()});
+$$(".zoneDot").forEach(function(g){g.addEventListener("click",function(){state.zone=g.getAttribute("data-zone");save();renderZones()})});
+$("#stretchList").addEventListener("click",function(e){var b=e.target.closest("[data-tick]");if(!b)return;
+ var id=b.getAttribute("data-tick"),k=todayKey();state.done[k]=state.done[k]||[];
+ var i=state.done[k].indexOf(id);
+ if(i>=0)state.done[k].splice(i,1);else{state.done[k].push(id);toast("Nice — one small movement banked.")}
+ save();renderZones();renderStats()});
+

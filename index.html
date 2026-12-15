@@ -283,3 +283,60 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding-top:24px;color:v
         <button type="button" data-min="45">45 min sit</button>
         <button type="button" data-min="1">1 min test</button>
       </div>
+      <div class="timerFace" id="timerFace">20:00</div>
+      <div class="timerBar"><i id="timerFill"></i></div>
+      <div class="btnRow">
+        <button class="btn terra" id="timerToggle" type="button">Start timer</button>
+        <button class="btn alt" id="timerReset" type="button">Reset</button>
+        <button class="btn alt" id="logBreak" type="button">I took a break</button>
+      </div>
+      <p class="helper" id="breakNote" style="text-align:center;margin:14px 0 0"></p>
+    </div>
+    <div class="card">
+      <h3 class="serif" style="font-size:24px">The 20 – 8 – 2 rhythm</h3>
+      <p class="helper" style="margin-bottom:4px">In every half hour at your desk, aim roughly for:</p>
+      <div class="rule2082">
+        <div><b>20</b><span>minutes sitting, well supported</span></div>
+        <div><b>8</b><span>minutes standing, weight even</span></div>
+        <div><b>2</b><span>minutes moving — walk, stretch, stairs</span></div>
+      </div>
+      <p class="helper" style="margin:16px 0 0">No standing desk? Standing for phone calls and walking to refill water gets you most of the way there. And for your eyes: every 20 minutes, look at something about 20 feet away for 20 seconds.</p>
+      <p class="helper" style="margin:10px 0 0"><strong id="breakGoalLine"></strong></p>
+    </div>
+  </div>
+</section>
+
+<section id="routine">
+  <div class="secHead"><span class="no">04</span><h2>A stretch routine in the time you have</h2></div>
+  <p class="helper">Tell PostureKit how long you have. It builds a gentle full-body routine, one stretch per zone in turn, so nothing gets skipped. Do it standing, breathe slowly, never push into pain.</p>
+  <div class="split">
+    <div class="card">
+      <div class="presetRow" id="routineRow" style="justify-content:flex-start">
+        <button type="button" data-rmin="2" class="active">2 minutes</button>
+        <button type="button" data-rmin="4">4 minutes</button>
+        <button type="button" data-rmin="8">8 minutes</button>
+      </div>
+      <p class="helper" id="routineSummary" style="margin:8px 0 0"></p>
+      <ul class="routineList" id="routineList"></ul>
+      <div class="btnRow" style="justify-content:flex-start;margin-top:16px">
+        <button class="btn" id="routineDone" type="button">Mark routine done</button>
+        <button class="btn alt" id="routineShuffle" type="button">Build it differently</button>
+      </div>
+    </div>
+    <figure class="flatlay">
+      <img class="flatlayImg" src="posturekit-flatlay.webp" alt="A calm desk flat-lay with a raised laptop, notebook and water bottle" onerror="this.parentNode.style.display='none'">
+      <figcaption>Two honest minutes beat zero perfect ones.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="diary">
+  <div class="secHead"><span class="no">05</span><h2>How does it feel today?</h2></div>
+  <p class="helper">A ten-second note when something aches. After a week or two, patterns jump out — maybe it is always the neck after long calls, or the back on days without a walk. That pattern is the fix.</p>
+  <div class="split">
+    <div class="card">
+      <form id="diaryForm">
+        <div class="diaryForm">
+          <div><label class="fl" for="dZone">Where does it ache?</label>
+            <select id="dZone"></select></div>
+          <div><label class="fl" for="dSev">How strong? (1 mild – 5 strong)</label>

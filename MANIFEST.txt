@@ -1,0 +1,11 @@
+PostureKit — file manifest
+index.html            the whole app (single file, no build step)
+posturekit-hero.webp  hero photograph (AI-generated, warm editorial)
+posturekit-flatlay.webp flat-lay photograph (AI-generated, warm editorial)
+favicon.svg           spine-dot icon
+404.html              friendly not-found page
+robots.txt            allow all crawlers
+.nojekyll             serve files as-is on GitHub Pages
+qa-test.js            headless jsdom test suite (node qa-test.js)
+README.md             this project's documentation
+LICENSE               MIT

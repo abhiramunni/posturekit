@@ -568,3 +568,60 @@ $("#timerToggle").addEventListener("click",function(){
 });
 $("#timerReset").addEventListener("click",function(){stopTimer();timer.left=timer.total;renderTimer()});
 $("#presetRow").addEventListener("click",function(e){var b=e.target.closest("[data-min]");if(!b)return;
+ $$("#presetRow button").forEach(function(x){x.classList.toggle("active",x===b)});
+ stopTimer();timer.total=+b.getAttribute("data-min")*60;timer.left=timer.total;renderTimer()});
+$("#logBreak").addEventListener("click",function(){var k=todayKey();
+ state.breaks[k]=(state.breaks[k]||0)+1;save();renderStats();
+ toast(breaksToday()>=6?"Break goal reached — six today. Well done.":"Break "+breaksToday()+" logged. Your back noticed.")});
+
+/* routine builder */
+function buildRoutine(minutes,seedShift){
+ var target=minutes*60,picked=[],total=0,round=0;
+ while(total<target&&round<3){
+  for(var zi=0;zi<ZONES.length&&total<target;zi++){
+   var zone=ZONES[(zi+seedShift)%ZONES.length];
+   var s=zone.stretches[round];
+   picked.push({zone:zone.name,name:s.name,secs:s.secs,id:s.id});total+=s.secs;
+  }
+  round++;
+ }
+ return{items:picked,total:total};
+}
+function renderRoutine(){
+ $$("#routineRow button").forEach(function(b){b.classList.toggle("active",+b.getAttribute("data-rmin")===state.routineMin)});
+ var r=buildRoutine(state.routineMin,state.routineSeed);
+ $("#routineSummary").textContent="Your "+state.routineMin+"-minute routine: "+r.items.length+" stretches, "+mmss(r.total)+" in total, one zone at a time so nothing is skipped.";
+ $("#routineList").innerHTML=r.items.map(function(it,i){
+  return "<li><span><strong>"+(i+1)+". "+esc(it.name)+"</strong> · "+esc(it.zone)+'</span><span class="secs">'+it.secs+" sec</span></li>"}).join("");
+}
+$("#routineRow").addEventListener("click",function(e){var b=e.target.closest("[data-rmin]");if(!b)return;
+ state.routineMin=+b.getAttribute("data-rmin");save();renderRoutine()});
+$("#routineShuffle").addEventListener("click",function(){state.routineSeed=(state.routineSeed+1)%ZONES.length;save();renderRoutine()});
+$("#routineDone").addEventListener("click",function(){
+ var r=buildRoutine(state.routineMin,state.routineSeed),k=todayKey();
+ state.done[k]=state.done[k]||[];
+ r.items.forEach(function(it){if(state.done[k].indexOf(it.id)<0)state.done[k].push(it.id)});
+ save();renderZones();renderStats();toast("Routine done — "+r.items.length+" stretches ticked off. Lovely.")});
+
+/* diary */
+$("#dZone").innerHTML=ZONES.map(function(z){return '<option value="'+z.id+'">'+z.name+"</option>"}).join("");
+function renderDiary(){
+ var list=state.diary.slice().sort(function(a,b){return a.date<b.date?1:-1});
+ if(!list.length){$("#diaryList").innerHTML='<p class="helper" style="margin:0">No entries yet. When something aches, note it here — ten seconds now, a clear pattern in a week.</p>'}
+ else $("#diaryList").innerHTML=list.slice(0,8).map(function(en){
+  return '<div class="entry"><div class="sev">'+en.sev+'</div><div><strong>'+esc(zoneById(en.zone)?zoneById(en.zone).name:en.zone)+'</strong> · '+fmtDate(en.date)+
+   (en.note?"<p>"+esc(en.note)+"</p>":"")+'</div><button type="button" class="del" data-del="'+en.id+'" aria-label="Delete entry">&times;</button></div>'}).join("");
+ var counts={};state.diary.forEach(function(en){counts[en.zone]=(counts[en.zone]||0)+1});
+ var top=null;Object.keys(counts).forEach(function(z){if(!top||counts[z]>counts[top])top=z});
+ $("#diarySummary").textContent=state.diary.length===0?"Your diary is empty — that is good news, or a sign to start noting. Keep it honest.":
+  state.diary.length+" entr"+(state.diary.length===1?"y":"ies")+" so far. Most noted: "+(zoneById(top)?zoneById(top).name:top)+" ("+counts[top]+" time"+(counts[top]===1?"":"s")+"). Start your fixes there.";
+ $("#removeSamples").style.display=state.samples?"":"none";
+}
+$("#diaryForm").addEventListener("submit",function(e){e.preventDefault();
+ state.diary.push({id:"d"+Date.now(),date:todayKey(),zone:$("#dZone").value,sev:+$("#dSev").value,note:$("#dNote").value.trim()});
+ $("#dNote").value="";save();renderDiary();toast("Noted. Patterns beat guesswork.")});
+$("#diaryList").addEventListener("click",function(e){var b=e.target.closest("[data-del]");if(!b)return;
+ state.diary=state.diary.filter(function(en){return en.id!==b.getAttribute("data-del")});
+ if(!state.diary.some(function(en){return en.sample}))state.samples=false;
+ save();renderDiary()});
+$("#removeSamples").addEventListener("click",function(){

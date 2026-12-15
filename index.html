@@ -397,3 +397,60 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding-top:24px;color:v
 
 <script>
 "use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function todayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return todayKey(d)}
+function fmtDate(key){var p=key.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
+function mmss(sec){return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+
+var ZONES=[
+ {id:"eyes",name:"Eyes",why:"Screens make us blink half as often, so eyes dry out and tire. Looking far away lets the focusing muscle finally relax.",stretches:[
+  {id:"eyes1",name:"The 20-20-20 look-away",secs:20,how:"Look at the farthest thing you can see — out of a window is best — and let your eyes go soft for 20 seconds."},
+  {id:"eyes2",name:"Slow blinks and palm rest",secs:30,how:"Blink slowly ten times, then cup your warm palms over closed eyes and breathe for a few counts."},
+  {id:"eyes3",name:"Near–far focus shift",secs:40,how:"Hold a thumb up close, focus on it, then shift focus to something far away. Repeat slowly, eight times."}]},
+ {id:"neck",name:"Neck",why:"A screen that sits too low pulls your head forward; every few centimetres forward makes your neck carry kilos more. Raise the screen, then move the neck.",stretches:[
+  {id:"neck1",name:"Chin tuck",secs:30,how:"Sit tall and glide your chin straight back, like making a double chin. Hold five seconds, repeat five times."},
+  {id:"neck2",name:"Ear to shoulder",secs:40,how:"Let one ear drift toward its shoulder until you feel a gentle stretch. Twenty seconds each side, no pulling with hands."},
+  {id:"neck3",name:"Slow half-circles",secs:30,how:"Drop your chin to your chest and roll slowly from one shoulder to the other, three times each way."}]},
+ {id:"shoulders",name:"Shoulders",why:"Typing and mousing roll the shoulders forward and up toward the ears. These open the chest back up.",stretches:[
+  {id:"sh1",name:"Shoulder rolls",secs:30,how:"Roll both shoulders up, back and down in big slow circles — eight forward, eight backward."},
+  {id:"sh2",name:"Doorway chest opener",secs:40,how:"Rest a forearm on a door frame, step through gently until your chest stretches. Twenty seconds each side."},
+  {id:"sh3",name:"Cross-body arm pull",secs:40,how:"Draw one arm across your chest and hug it in with the other hand. Twenty seconds each side."}]},
+ {id:"wrists",name:"Wrists & hands",why:"Wrists like to be straight and floating, not bent and pressed into the desk edge. Shake the tension out often.",stretches:[
+  {id:"wr1",name:"Prayer stretch",secs:30,how:"Palms together at your chest, slowly lower your hands until your forearms stretch. Hold, then reverse with backs of hands together."},
+  {id:"wr2",name:"Finger fans and shake-out",secs:20,how:"Spread your fingers wide, make fists, repeat five times — then shake both hands loose for ten seconds."},
+  {id:"wr3",name:"Wrist circles",secs:30,how:"Circle both wrists slowly, ten times each direction, keeping the movement smooth and pain-free."}]},
+ {id:"back",name:"Lower back",why:"Sitting flattens the lower back's natural curve and switches the big muscles off. Standing and arching gently wakes them up.",stretches:[
+  {id:"bk1",name:"Standing back bend",secs:30,how:"Stand, hands on your hips, and lean back gently five times. Small and easy — this is a wake-up, not a workout."},
+  {id:"bk2",name:"Seated figure-four",secs:60,how:"Ankle on the opposite knee, sit tall and hinge forward a little until your hip stretches. Thirty seconds each side."},
+  {id:"bk3",name:"Cat–cow in the chair",secs:40,how:"Hands on knees: round your back and tuck your chin, then arch and lift your chest. Six slow rounds with your breath."}]}
+];
+var CHECKS=[
+ "Feet flat on the floor (or on a box or stack of books) — no dangling, no sitting on one foot.",
+ "Knees roughly level with hips, a small gap between the chair edge and the back of your knees.",
+ "Lower back supported — the chair's curve, or a rolled towel if there is no curve.",
+ "Screen top at eye level, about an arm's length away, straight in front — not off to one side.",
+ "Elbows bent near 90 degrees, forearms level, wrists straight and not pressed on the desk edge.",
+ "Everything you use often — phone, notebook, water — within easy reach, no repeated twisting."
+];
+var GUIDES=[
+ {t:"Is there one perfect posture?",b:"No — and chasing one causes its own stiffness. Bodies like variety. A supported, fairly upright sit is a good home base, but the healthiest posture is the next one: shift, stand, walk, stretch. If you only change one thing, change how often you move."},
+ {t:"My laptop screen is too low. What do I do?",b:"A laptop ties the screen to the keyboard, so one of them is always wrong. Raise the laptop on books or a stand until the top of the screen is at eye level, then plug in any spare keyboard and mouse. It is the single biggest upgrade most desks need, and the books are free."},
+ {t:"Do I need an expensive ergonomic chair?",b:"Usually not first. A chair that lets your feet rest flat, supports your lower back and does not press behind your knees does most of the job — a cushion and a rolled towel can fix a basic chair. Spend first on raising the screen and a separate keyboard; buy the chair only if you still ache after two weeks of moving more."},
+ {t:"Standing desk — worth it?",b:"Standing all day is not better than sitting all day; swapping is the point. If you can alternate — sit 20, stand 8, move 2 — a height-adjustable desk helps. Without one, stand for calls, walk for water, and take the stairs. That rhythm matters more than the furniture."},
+ {t:"Why do my eyes burn by evening?",b:"We blink about half as often at a screen, so the tear film dries out. Follow 20-20-20, blink on purpose, keep the screen a little below eye level and an arm's length away, and match screen brightness to the room. Persistent burning or blur deserves an eye check, not just breaks."},
+ {t:"When should I see a doctor instead?",b:"See a doctor or physiotherapist promptly for pain after an injury, numbness or weakness in an arm or leg, pain spreading down a limb, fever with back pain, or any ache that keeps worsening or is unchanged after two weeks of better setup and regular movement. This app is for everyday desk stiffness only."}
+];
+var COACH=[
+ {t:"Tip 1 of 3 — Start where it aches",b:"The body map at the top is the fastest way in: tap the zone that feels stiff and do one gentle stretch. Under a minute, no mat, no changing clothes."},
+ {t:"Tip 2 of 3 — Fit the desk to you",b:"The desk checker turns four tape measurements into exact fix-it advice — raise this by 6 cm, lower that by 3. Books and cushions count as furniture here."},
+ {t:"Tip 3 of 3 — Move a little, often",b:"Use the break timer for your sitting stretches, then stand and move for two minutes. Log breaks and aches for a week and your own pattern will tell you what to fix."}
+];
+
+var KEY="posturekit_v1";
+function seed(){return{seen:false,coachDone:false,zone:"neck",done:{},breaks:{},diary:[
+ {id:"s1",date:daysAgo(1),zone:"neck",sev:3,note:"Sample: three back-to-back calls, screen too low",sample:true},
+ {id:"s2",date:daysAgo(3),zone:"back",sev:2,note:"Sample: long sit, no walk that day",sample:true}],
+ samples:true,checks:{},desk:{height:170,seat:45,desk:75,screen:120,dist:60},routineMin:2,routineSeed:0}}

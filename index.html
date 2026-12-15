@@ -226,3 +226,60 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding-top:24px;color:v
         <path d="M75 58 L75 170 M75 84 L34 150 M75 84 L116 150 M75 170 L48 300 M75 170 L102 300" stroke="#e9d3ae" stroke-width="5" stroke-linecap="round" fill="none"/>
         <g class="zoneDot" data-zone="eyes"><circle cx="75" cy="30" r="14"/><text x="75" y="35" text-anchor="middle">1</text></g>
         <g class="zoneDot" data-zone="neck"><circle cx="75" cy="66" r="14"/><text x="75" y="71" text-anchor="middle">2</text></g>
+        <g class="zoneDot" data-zone="shoulders"><circle cx="42" cy="96" r="14"/><text x="42" y="101" text-anchor="middle">3</text></g>
+        <g class="zoneDot" data-zone="wrists"><circle cx="116" cy="150" r="14"/><text x="116" y="155" text-anchor="middle">4</text></g>
+        <g class="zoneDot" data-zone="back"><circle cx="75" cy="168" r="14"/><text x="75" y="173" text-anchor="middle">5</text></g>
+      </svg>
+      <p>1 Eyes · 2 Neck · 3 Shoulders<br>4 Wrists · 5 Lower back</p>
+    </div>
+    <div class="card">
+      <div class="zoneBtns" id="zoneBtns"></div>
+      <h3 class="serif" id="zoneTitle" style="font-size:25px;margin-bottom:4px"></h3>
+      <p class="helper" id="zoneWhy" style="margin-bottom:8px"></p>
+      <div id="stretchList"></div>
+      <p class="helper" id="zoneTotal" style="margin:12px 0 0"></p>
+    </div>
+  </div>
+</section>
+
+<section id="desk">
+  <div class="secHead"><span class="no">02</span><h2>Does your desk fit you?</h2></div>
+  <p class="helper">Measure four things with a tape or a phone app, slide to match, and PostureKit works out the heights your body actually wants. The rules are simple: feet flat, elbows level with the desk, top of the screen at eye level, screen an arm's length away.</p>
+  <div class="deskGrid">
+    <div class="card">
+      <div class="field"><label>Your height <output id="oHeight"></output></label>
+        <input type="range" id="inHeight" min="140" max="200" step="1"><small>Everything else is worked out from this.</small></div>
+      <div class="field"><label>Chair seat height <output id="oSeat"></output></label>
+        <input type="range" id="inSeat" min="30" max="65" step="1"><small>Floor to the top of the seat you sit on.</small></div>
+      <div class="field"><label>Desk height <output id="oDesk"></output></label>
+        <input type="range" id="inDesk" min="55" max="95" step="1"><small>Floor to the top of the desk.</small></div>
+      <div class="field"><label>Top of screen height <output id="oScreen"></output></label>
+        <input type="range" id="inScreen" min="80" max="160" step="1"><small>Floor to the top edge of your screen.</small></div>
+      <div class="field" style="margin-bottom:0"><label>Screen distance from your eyes <output id="oDist"></output></label>
+        <input type="range" id="inDist" min="30" max="110" step="1"><small>An arm's length is about 50–70 cm for most people.</small></div>
+    </div>
+    <div class="card">
+      <div class="scoreRing">
+        <div class="ringWrap">
+          <svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="#f3e7d3" stroke-width="13"/><circle id="scoreArc" cx="66" cy="66" r="56" fill="none" stroke="#c05a2e" stroke-width="13" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9"/></svg>
+          <div class="ringNum"><b id="deskScore">0</b><span>DESK FIT / 100</span></div>
+        </div>
+        <div><h3 class="serif" id="deskHeadline" style="font-size:24px"></h3><p class="helper" id="deskSummary" style="margin:6px 0 0"></p></div>
+      </div>
+      <div id="verdicts" style="margin-top:14px"></div>
+      <p class="helper" style="margin:14px 0 0">No adjustable furniture? Books under a laptop, a cushion on the chair and a box under your feet fix most of it for free. A laptop alone can never be right for both eyes and wrists — raise it and use any spare keyboard.</p>
+    </div>
+  </div>
+</section>
+
+<section id="breaks">
+  <div class="secHead"><span class="no">03</span><h2>Move a little, often</h2></div>
+  <p class="helper">Researchers who study desk work keep landing on the same rhythm: sit for a while, stand for a bit, move briefly. The timer below is for your sitting stretch — when it ends, stand up, get water, look far away.</p>
+  <div class="split">
+    <div class="card">
+      <div class="presetRow" id="presetRow">
+        <button type="button" data-min="20" class="active">20 min sit</button>
+        <button type="button" data-min="30">30 min sit</button>
+        <button type="button" data-min="45">45 min sit</button>
+        <button type="button" data-min="1">1 min test</button>
+      </div>

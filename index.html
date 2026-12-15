@@ -511,3 +511,60 @@ $("#stretchList").addEventListener("click",function(e){var b=e.target.closest("[
  if(i>=0)state.done[k].splice(i,1);else{state.done[k].push(id);toast("Nice — one small movement banked.")}
  save();renderZones();renderStats()});
 
+/* desk checker */
+var deskInputs={height:$("#inHeight"),seat:$("#inSeat"),desk:$("#inDesk"),screen:$("#inScreen"),dist:$("#inDist")};
+Object.keys(deskInputs).forEach(function(k){deskInputs[k].value=state.desk[k];
+ deskInputs[k].addEventListener("input",function(){state.desk[k]=+deskInputs[k].value;save();renderDesk()})});
+function idealDesk(h){var seat=Math.round(h*0.26);return{seat:seat,desk:seat+25,screen:seat+75}}
+function verdictRow(label,actual,ideal,unit,fixUp,fixDown){
+ var diff=actual-ideal,ad=Math.abs(diff);
+ var cls=ad<=3?"good":ad<=7?"close":"fix";
+ var word=ad<=3?"Good":ad<=7?"Close":"Fix this";
+ var advice;
+ if(ad<=3)advice=label+" is "+actual+" "+unit+", right where your body wants it (about "+ideal+" "+unit+").";
+ else if(diff<0)advice=label+" is "+actual+" "+unit+" — "+fixUp+" by about "+ad+" "+unit+" (aim near "+ideal+" "+unit+").";
+ else advice=label+" is "+actual+" "+unit+" — "+fixDown+" by about "+ad+" "+unit+" (aim near "+ideal+" "+unit+").";
+ return{html:'<div class="verdict"><span class="pill '+cls+'">'+word+'</span><span>'+advice+"</span></div>",
+        points:Math.max(0,25-ad*2)};
+}
+function renderDesk(){
+ var d=state.desk,id=idealDesk(d.height);
+ $("#oHeight").textContent=d.height+" cm";$("#oSeat").textContent=d.seat+" cm";
+ $("#oDesk").textContent=d.desk+" cm";$("#oScreen").textContent=d.screen+" cm";$("#oDist").textContent=d.dist+" cm";
+ var rows=[
+  verdictRow("Your chair seat",d.seat,id.seat,"cm","raise it with a firm cushion","lower it, or add a footrest if your feet dangle"),
+  verdictRow("Your desk",d.desk,id.desk,"cm","raise the work surface, or lower your chair and add a footrest","lower it if you can, or raise your chair and support your feet"),
+  verdictRow("The top of your screen",d.screen,id.screen,"cm","raise it on books or a stand","lower it so your eyes look slightly down, not up")
+ ];
+ var distPts,distRow;
+ if(d.dist>=50&&d.dist<=70){distPts=25;distRow='<div class="verdict"><span class="pill good">Good</span><span>Your screen is '+d.dist+' cm away — a comfortable arm\u2019s length.</span></div>'}
+ else if(d.dist<50){distPts=Math.max(0,25-(50-d.dist));distRow='<div class="verdict"><span class="pill '+(d.dist>=43?"close":"fix")+'">'+(d.dist>=43?"Close":"Fix this")+'</span><span>Your screen is '+d.dist+' cm away — push it back about '+(50-d.dist)+' cm so your eyes can relax.</span></div>'}
+ else{distPts=Math.max(0,25-(d.dist-70));distRow='<div class="verdict"><span class="pill '+(d.dist<=77?"close":"fix")+'">'+(d.dist<=77?"Close":"Fix this")+'</span><span>Your screen is '+d.dist+' cm away — bring it about '+(d.dist-70)+' cm closer so you stop leaning in.</span></div>'}
+ var score=Math.round(rows.reduce(function(a,r){return a+r.points},0)+distPts);
+ $("#deskScore").textContent=score;
+ $("#scoreArc").style.strokeDashoffset=String(351.9*(1-score/100));
+ $("#deskHeadline").textContent=score>=85?"This desk fits you well.":score>=65?"Close — one or two small fixes.":score>=45?"Your desk is fighting you a bit.":"This setup needs some love.";
+ $("#deskSummary").textContent="For your height ("+d.height+" cm), aim for: seat about "+id.seat+" cm, desk about "+id.desk+" cm, screen top about "+id.screen+" cm, screen 50–70 cm away.";
+ $("#verdicts").innerHTML=rows.map(function(r){return r.html}).join("")+distRow;
+}
+
+/* break timer */
+var timer={total:1200,left:1200,running:false,handle:null};
+function renderTimer(){$("#timerFace").textContent=mmss(timer.left);
+ $("#timerFill").style.width=(timer.total?timer.left/timer.total*100:0)+"%";
+ $("#timerToggle").textContent=timer.running?"Pause timer":"Start timer"}
+function stopTimer(){timer.running=false;if(timer.handle)clearInterval(timer.handle);timer.handle=null;renderTimer()}
+function chime(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var ctx=new C();
+ [0,0.25,0.5].forEach(function(off,i){var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=660+i*160;
+ o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(0.12,ctx.currentTime+off);
+ g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+off+0.4);o.start(ctx.currentTime+off);o.stop(ctx.currentTime+off+0.45)})}catch(e){}}
+$("#timerToggle").addEventListener("click",function(){
+ if(timer.running){stopTimer();return}
+ if(timer.left<=0)timer.left=timer.total;
+ timer.running=true;renderTimer();
+ timer.handle=setInterval(function(){timer.left--;
+  if(timer.left<=0){timer.left=0;stopTimer();chime();toast("Time to stand — walk, water, look far away for two minutes.")}
+  renderTimer()},1000);
+});
+$("#timerReset").addEventListener("click",function(){stopTimer();timer.left=timer.total;renderTimer()});
+$("#presetRow").addEventListener("click",function(e){var b=e.target.closest("[data-min]");if(!b)return;

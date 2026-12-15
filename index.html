@@ -169,3 +169,60 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding-top:24px;color:v
  .hero{margin:0 -18px;min-height:380px}
  .stats{grid-template-columns:repeat(2,1fr)}
  .mapBand,.deskGrid,.split{grid-template-columns:1fr}
+ .timerFace{font-size:60px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="intro" role="button" aria-label="Skip intro">
+  <div class="spineDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="introTitle">PostureKit</div>
+  <p id="introSub">Sit better. Stretch on time. Your back will notice by Friday.</p>
+  <div class="introBar"><i></i></div>
+  <button id="introSkip" type="button">Skip intro</button>
+</div>
+
+<div class="shell">
+<nav class="side" aria-label="Sections">
+  <div class="logo">Posture<span>Kit</span></div>
+  <p>Your desk-posture clinic chart. Tap where it aches, fix the desk, move a little, often.</p>
+  <a href="#map"><b>01</b> Body map</a>
+  <a href="#desk"><b>02</b> Desk checker</a>
+  <a href="#breaks"><b>03</b> Break timer</a>
+  <a href="#routine"><b>04</b> Stretch routine</a>
+  <a href="#diary"><b>05</b> How it feels</a>
+  <a href="#setup"><b>06</b> Setup checklist</a>
+  <a href="#guides"><b>07</b> Plain-words guides</a>
+  <div class="foot">Everything stays on this device. No account, no uploads.</div>
+</nav>
+
+<main>
+<header class="hero">
+  <img class="heroImg" src="posturekit-hero.webp" alt="A professional sitting upright at a warm wooden desk with a raised laptop" onerror="this.style.display='none'">
+  <div class="heroShade"></div>
+  <div class="heroText">
+    <div class="eyebrow">Desk posture, made simple</div>
+    <h1>Your chair is not the problem. Staying still is.</h1>
+    <p>Good posture is not sitting like a statue — it is a desk that fits you, plus small movements all day. PostureKit gives you both, in plain words.</p>
+    <div class="dateLine" id="dateLine"></div>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><b id="statZones">5</b><span>body zones to explore</span></div>
+  <div class="stat"><b id="statStretches">15</b><span>gentle stretches inside</span></div>
+  <div class="stat"><b id="statDone">0</b><span>stretches done today</span></div>
+  <div class="stat"><b id="statBreaks">0 / 6</b><span>breaks taken today</span></div>
+</div>
+
+<section id="map">
+  <div class="secHead"><span class="no">01</span><h2>Tap where it aches</h2></div>
+  <p class="helper">Pick a zone on the body, or use the buttons. Each stretch is gentle and takes under a minute. Tick it off when you have done it — small ticks, all day, beat one big workout for a stiff back.</p>
+  <div class="mapBand">
+    <div class="bodyFig">
+      <svg viewBox="0 0 150 330" role="img" aria-label="Body diagram with five tappable zones">
+        <circle cx="75" cy="34" r="24" fill="none" stroke="#e9d3ae" stroke-width="3"/>
+        <path d="M75 58 L75 170 M75 84 L34 150 M75 84 L116 150 M75 170 L48 300 M75 170 L102 300" stroke="#e9d3ae" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <g class="zoneDot" data-zone="eyes"><circle cx="75" cy="30" r="14"/><text x="75" y="35" text-anchor="middle">1</text></g>
+        <g class="zoneDot" data-zone="neck"><circle cx="75" cy="66" r="14"/><text x="75" y="71" text-anchor="middle">2</text></g>

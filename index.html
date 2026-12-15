@@ -625,3 +625,52 @@ $("#diaryList").addEventListener("click",function(e){var b=e.target.closest("[da
  if(!state.diary.some(function(en){return en.sample}))state.samples=false;
  save();renderDiary()});
 $("#removeSamples").addEventListener("click",function(){
+ state.diary=state.diary.filter(function(en){return !en.sample});state.samples=false;save();renderDiary();toast("Sample entries removed. The diary is all yours now.")});
+
+/* checklist */
+function renderChecks(){
+ $("#checkList").innerHTML=CHECKS.map(function(c,i){
+  var done=!!state.checks[i];
+  return '<div class="check'+(done?" done":"")+'" data-check="'+i+'" role="button" tabindex="0"><span class="box">&#10003;</span><span>'+esc(c)+"</span></div>"}).join("");
+ var n=CHECKS.filter(function(_,i){return state.checks[i]}).length;
+ $("#checkFill").style.width=(n/CHECKS.length*100)+"%";
+ $("#checkSummary").textContent=n===CHECKS.length?"All six done — this desk is set up properly. Revisit after any furniture change.":
+  n+" of "+CHECKS.length+" done. "+(n===0?"Start with your feet; everything else builds on that.":"Keep going — each tick removes one daily strain.");
+}
+$("#checkList").addEventListener("click",function(e){var el=e.target.closest("[data-check]");if(!el)return;
+ var i=el.getAttribute("data-check");state.checks[i]=!state.checks[i];save();renderChecks()});
+
+/* guides */
+$("#guideList").innerHTML=GUIDES.map(function(g,i){
+ return '<div class="guide'+(i===0?" open":"")+'"><button type="button" data-guide="'+i+'"><span>'+esc(g.t)+'</span><span class="chev">&#9662;</span></button><div class="gBody">'+esc(g.b)+"</div></div>"}).join("");
+$("#guideList").addEventListener("click",function(e){var b=e.target.closest("[data-guide]");if(!b)return;
+ b.parentNode.classList.toggle("open")});
+
+/* footer actions */
+$("#copySummary").addEventListener("click",function(){
+ var d=state.desk,id=idealDesk(d.height);
+ var text="PostureKit summary — "+todayKey()+"\n"+
+  "Stretches done today: "+doneToday().length+" · Breaks today: "+breaksToday()+" of 6\n"+
+  "Desk fit score: "+$("#deskScore").textContent+"/100 (seat "+d.seat+" cm, desk "+d.desk+" cm, screen top "+d.screen+" cm, distance "+d.dist+" cm)\n"+
+  "Ideal for my height ("+d.height+" cm): seat "+id.seat+" cm, desk "+id.desk+" cm, screen top "+id.screen+" cm\n"+
+  "Setup checklist: "+CHECKS.filter(function(_,i){return state.checks[i]}).length+" of "+CHECKS.length+" done\n"+
+  "Diary entries: "+state.diary.length;
+ function done(){toast("Summary copied — paste it anywhere.")}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){toast(text)});
+ else toast(text);
+});
+var eraseArmed=false;
+$("#eraseAll").addEventListener("click",function(){
+ if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase everything";return}
+ localStorage.removeItem(KEY);state=seed();state.seen=true;state.coachDone=true;save();
+ Object.keys(deskInputs).forEach(function(k){deskInputs[k].value=state.desk[k]});
+ stopTimer();timer.total=1200;timer.left=1200;renderTimer();
+ renderAll();this.textContent="Erase everything on this device";eraseArmed=false;
+ toast("Everything erased. A clean chart, ready when you are.");
+});
+
+function renderAll(){renderStats();renderZones();renderDesk();renderRoutine();renderDiary();renderChecks()}
+renderAll();renderTimer();
+</script>
+</body>
+</html>

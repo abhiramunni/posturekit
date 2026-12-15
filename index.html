@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PostureKit — Sit Better, Stretch on Time</title>
+<meta name="description" content="A friendly desk-posture companion: tap where it aches, fix your desk heights, take timed stretch breaks and track how your body feels. No signup, works offline after first load.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f3e7d3;--ink:#2b1a10;--muted:#7a5c44;--bronze:#a9712f;--amber:#e8a33d;--terra:#c05a2e;--rust:#9c3d1e;--card:#fffaf0;--line:#e2cfb2;--good:#5c7a3a;--shadow:0 18px 44px rgba(80,45,15,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.08}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+img{max-width:100%;display:block}
+/* intro */
+#intro{position:fixed;inset:0;z-index:90;background:radial-gradient(900px 600px at 50% 30%,#4a2a14,#1d1007 70%);color:#faf3e7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;transition:opacity .6s,visibility .6s;padding:24px}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.spineDots{display:flex;flex-direction:column;gap:7px;align-items:center}
+.spineDots i{width:14px;height:14px;border-radius:50%;background:var(--amber);opacity:.25;animation:align 1.6s ease forwards}
+.spineDots i:nth-child(2){animation-delay:.15s}.spineDots i:nth-child(3){animation-delay:.3s}.spineDots i:nth-child(4){animation-delay:.45s}.spineDots i:nth-child(5){animation-delay:.6s}.spineDots i:nth-child(6){animation-delay:.75s}.spineDots i:nth-child(7){animation-delay:.9s}
+@keyframes align{from{transform:translateX(26px);opacity:.2}to{transform:translateX(0);opacity:1}}
+#introTitle{font-size:clamp(44px,9vw,84px);font-weight:900;letter-spacing:-.02em;animation:rise .9s .3s ease both}
+#introSub{color:#e9d3ae;max-width:460px;animation:rise .9s .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.introBar{width:min(320px,70vw);height:5px;border-radius:99px;background:rgba(250,243,231,.2);overflow:hidden}
+.introBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));animation:fill 3.4s linear forwards}
+@keyframes fill{to{width:100%}}
+#introSkip{background:none;border:1px solid rgba(250,243,231,.5);color:#faf3e7;border-radius:99px;padding:8px 20px;font-weight:600}
+/* layout: clinic chart with side index */
+.shell{display:grid;grid-template-columns:196px 1fr;max-width:1240px;margin:0 auto;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:26px 18px;border-right:1px solid var(--line);background:linear-gradient(180deg,#fff8ec,var(--paper2));display:flex;flex-direction:column;gap:6px}
+.logo{font-family:Fraunces,serif;font-weight:900;font-size:27px;letter-spacing:-.02em}
+.logo span{color:var(--terra)}
+.side p{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.side a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 12px;border-radius:10px;display:flex;gap:9px;align-items:center;transition:.2s}
+.side a:hover{background:#fff;transform:translateX(3px)}
+.side a b{color:var(--bronze);font-size:11px;letter-spacing:.08em}
+.side .foot{margin-top:auto;font-size:12px;color:var(--muted)}
+main{padding:0 30px 70px;min-width:0}
+.hero{position:relative;border-radius:0 0 28px 28px;overflow:hidden;margin:0 -30px;min-height:440px;display:flex;align-items:flex-end}
+.heroImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 24s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.09) translateY(-12px)}}
+.heroShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,16,7,.08),rgba(29,16,7,.78))}
+.heroText{position:relative;color:#fff8ec;padding:38px 40px;max-width:720px}
+.eyebrow{letter-spacing:.18em;font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--amber)}
+.heroText h1{font-size:clamp(38px,5.6vw,64px);font-weight:900;margin:8px 0 10px}
+.heroText p{color:#f3e2c6;max-width:560px}
+.dateLine{margin-top:14px;font-size:13px;color:#e9d3ae;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:-34px 0 8px;position:relative;z-index:2}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat b{font-family:Fraunces,serif;font-size:30px;display:block;line-height:1}

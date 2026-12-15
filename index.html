@@ -340,3 +340,60 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding-top:24px;color:v
           <div><label class="fl" for="dZone">Where does it ache?</label>
             <select id="dZone"></select></div>
           <div><label class="fl" for="dSev">How strong? (1 mild – 5 strong)</label>
+            <select id="dSev"><option value="1">1 — barely notice</option><option value="2">2 — mild</option><option value="3" selected>3 — annoying</option><option value="4">4 — hard to ignore</option><option value="5">5 — strong</option></select></div>
+          <div class="wide"><label class="fl" for="dNote">What were you doing? (optional)</label>
+            <input type="text" id="dNote" maxlength="90" placeholder="e.g. three back-to-back calls, no walk"></div>
+        </div>
+        <button class="btn terra" type="submit">Add to diary</button>
+        <button class="btn alt" type="button" id="removeSamples">Remove sample entries</button>
+      </form>
+      <p class="helper" id="diarySummary" style="margin:16px 0 0"></p>
+    </div>
+    <div class="card">
+      <h3 class="serif" style="font-size:24px;margin-bottom:8px">Recent entries</h3>
+      <div id="diaryList"></div>
+    </div>
+  </div>
+</section>
+
+<section id="setup">
+  <div class="secHead"><span class="no">06</span><h2>The five-minute setup checklist</h2></div>
+  <p class="helper">Work through these once, in order. Most desks need only two or three changes, and most of them are free.</p>
+  <div class="card">
+    <p class="helper" id="checkSummary" style="margin-bottom:4px"></p>
+    <div class="progress"><i id="checkFill" style="width:0%"></i></div>
+    <div id="checkList"></div>
+  </div>
+</section>
+
+<section id="guides">
+  <div class="secHead"><span class="no">07</span><h2>Plain-words guides</h2></div>
+  <p class="helper">Short, honest answers to the questions everyone asks about desks, chairs and aches.</p>
+  <div id="guideList"></div>
+</section>
+
+<footer>
+  <p><strong>PostureKit</strong> is a comfort companion, not medical advice. Gentle movement helps most everyday desk aches, but pain that is sharp, spreading, numb, or still there after two weeks deserves a doctor or physiotherapist, not an app.</p>
+  <div class="btnRow" style="justify-content:flex-start;margin-top:16px">
+    <button class="btn alt" id="copySummary" type="button">Copy my summary</button>
+    <button class="danger" id="eraseAll" type="button">Erase everything on this device</button>
+  </div>
+</footer>
+</main>
+</div>
+
+<div id="coach" hidden>
+  <div class="coachCard">
+    <div id="coachDots"><i></i><i></i><i></i></div>
+    <h3 id="coachTitle"></h3>
+    <p id="coachBody"></p>
+    <div class="btnRow" style="justify-content:flex-start">
+      <button class="btn terra" id="coachNext" type="button">Next tip</button>
+      <button class="btn alt" id="coachSkip" type="button">Skip tour</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
